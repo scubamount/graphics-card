@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A graphics card in millimetres</title>
+<meta name="description" content="Take a graphics card apart in your browser: pull out any part, cut it open, look through it, and put it under load.">
+<meta name="theme-color" content="#080B0D">
+<meta name="color-scheme" content="dark">
+{{head}}
+</head>
+<body>
+<header>
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="{{glyph}}"/></svg>graphics card</a>
+  <nav aria-label="About">
+    <button type="button" id="open-notes">Measures</button>
+    <a href="{{repository}}">Source</a>
+  </nav>
+</header>
+<main data-view="closed">
+  <h1 class="title" id="title"><span>A g<span class="open">r</span>aphics card</span> <span class="flame">in millim<span class="open">e</span>tres</span></h1>
+  <div class="title" id="part-title" aria-live="polite" hidden><p class="note" id="part-note"></p> <h2 id="part-name"></h2> <p class="flame" id="part-size"></p></div>
+  <canvas id="model" tabindex="0" role="application" aria-label="Model of a graphics card. The arrow keys turn it, plus and minus change the distance."></canvas>
+  <svg id="lines" aria-hidden="true"></svg>
+  <p id="tip" aria-hidden="true" hidden></p>
+  <div id="stage"></div>
+  <div class="still"><img src="{{still}}" width="1200" height="750" alt="The graphics card of this page, seen from the front: a light cover with three black fans."><p>The model needs scripts and WebGL 2. The measures work without them.</p></div>
+
+  <div class="side">
+    <p class="lead">Drag to turn it.<br>Press a part<br>to pull it out.</p>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="apart" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M12 4v16M20 4v16"/></svg>Take apart</button>
+      <button type="button" data-view="cut" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8v8h8v8H4z"/></svg>Cut open</button>
+      <button type="button" data-view="through" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM10 10h4v4h-4z"/></svg>Look through</button>
+    </div>
+    <div class="pick"><select id="parts" aria-label="Pull out a part"><option value="">All parts</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></div>
+  </div>
+
+  <section class="sheet" id="sheet" aria-labelledby="part-name" hidden>
+    <div class="steps">
+      <p id="part-count"></p>
+      <button type="button" id="back" aria-label="Part before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l-8 8 8 8"/></svg></button>
+      <button type="button" id="next" aria-label="Next part"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l8 8-8 8"/></svg></button>
+      <button type="button" id="close" aria-label="Put the part back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <p id="part-text"></p>
+    <dl id="part-dims"></dl>
+    <p id="part-live"></p>
+  </section>
+
+  <div class="bar">
+    <div class="load">
+      <label for="load">Load</label><output id="load-now" for="load">0 %</output>
+      <input type="range" id="load" min="0" max="100" value="0" autocomplete="off">
+    </div>
+    <dl class="numbers">
+      <div><dt>Power</dt><dd><b id="power">0</b> W</dd></div>
+      <div><dt>GPU</dt><dd><b id="heat">0</b> °C</dd></div>
+      <div><dt>Fans</dt><dd><b id="fans">0</b> rpm</dd></div>
+      <div class="clock"><dt>Clock</dt><dd><b id="clock">0</b> MHz</dd></div>
+    </dl>
+    <div class="fault">
+      <button type="button" id="fault" aria-pressed="false">Stop the fans</button>
+      <p><span id="state"></span> <span>Calculated, not measured.</span></p>
+    </div>
+  </div>
+</main>
+
+<dialog id="notes" aria-labelledby="notes-title">
+  <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></form>
+  <h2 class="section" id="notes-title">Measures</h2>
+  <p>The model follows the public measures of the GeForce RTX 5070 Ti. The place of every part is assumed, and so is every size that the table marks. Do not build to these numbers. This page is not affiliated with NVIDIA.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Measure</th><th scope="col">mm</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+{{measures}}
+    </tbody>
+    <tbody>
+      <tr><th scope="col">Pieces</th><th scope="col">Number</th><th scope="col">Source</th></tr>
+{{pieces}}
+    </tbody>
+  </table></div>
+
+  <h2 class="section">Power, heat, fans</h2>
+  <p>These numbers are calculated for a card with the limits below. No card was measured. Time runs ten times faster, and the fans are drawn twenty times slower.</p>
+  <ol>
+    <li>The card takes the highest clock that keeps the power limit. Power is switching power, C&nbsp;V²&nbsp;f, and leakage, which grows with heat.</li>
+    <li>Heat goes from the GPU to the vapour chamber, through the pipes, into the fins and into the air.</li>
+    <li>The air flow is where the pressure of the fans meets the resistance of the fins. The size of the fins comes from the model.</li>
+    <li>Above the highest temperature the clock goes down until the card holds it.</li>
+  </ol>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Value</th><th scope="col">Number</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+{{values}}
+    </tbody>
+  </table></div>
+
+  <h2 class="section">Licences</h2>
+  <p>Part of <a href="https://scubalabs.pages.dev/">Scuba Labs</a>. The source is under the Apache License 2.0. The page was made with parts of <a href="https://github.com/AirsupHQ/machine-skill">Machine Skill</a> by Airsup and with <a href="https://threejs.org/">three.js</a>.{{download}}</p>
+  <details><summary>Full texts</summary><pre>{{licences}}</pre></details>
+</dialog>
+{{script}}
+</body>
+</html>
