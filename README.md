@@ -2,9 +2,9 @@
 
 # Graphics Card
 
-Take a graphics card apart in your browser: pull out any part, cut it open, look through it, and put it under load.
+[Take a graphics card apart in your browser](https://scubamount.github.io/graphics-card/) or [build it locally](#quick-start). Pull out the heatsink to inspect it. Then put the card under load, stop the fans and watch the clock speed drop as the GPU reaches its temperature limit.
 
-[Open the page](https://scubamount.github.io/graphics-card/), or build it yourself.
+**This is a simulation.** The model uses public dimensions for the GeForce RTX 5070 Ti and estimates for the internals. The temperatures are calculated, not readings from your GPU.
 
 ![The card, closed, with its three measures in millimetres](docs/images/closed.webp)
 

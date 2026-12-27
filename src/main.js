@@ -17,7 +17,9 @@ $('notes').addEventListener('click', (e) => { if (e.target === $('notes')) $('no
 function start() {
   const card = buildCard(), sim = createSolver(card.heat)
   const scene = createScene(canvas, card, { stage: $('stage'), still: () => calm.matches })
-  const select = $('parts')
+  const select = $('parts'), ruler = $('part-ruler')
+  ruler.max = ids.length
+  ruler.style.setProperty('--intervals', ids.length - 1)
   for (const id of ids) select.add(new Option(PARTS[id].name, id))
 
   // ---------------------------------------------------------------- views and parts
@@ -44,7 +46,10 @@ function start() {
     $('part-size').textContent = [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × ')
     const known = ['length', 'height', 'depth'].filter((_, i) => part.sides?.[i])
     $('part-note').textContent = `Length × height × depth${part.many ? ' of one piece' : ''} in mm. ${known.length === 3 ? 'All public.' : known.length ? `Public: ${known.join(' and ')}. The rest is assumed.` : 'All assumed.'}`
-    $('part-count').textContent = `${ids.indexOf(id) + 1} / ${ids.length}`
+    const position = ids.indexOf(id) + 1
+    $('part-count').textContent = `${position} / ${ids.length}`
+    ruler.value = position
+    ruler.setAttribute('aria-valuetext', `${part.name}, ${position} of ${ids.length}`)
     $('part-text').textContent = part.text
     $('part-dims').replaceChildren(...part.dims.map((key) => {
       const [value, source, label] = DIMS[key], row = document.createElement('div'), cells = ['dt', 'dd', 'dd'].map((tag) => row.appendChild(document.createElement(tag)))
@@ -70,6 +75,7 @@ function start() {
   }
   for (const b of document.querySelectorAll('[data-view][aria-pressed]')) b.addEventListener('click', () => show(b.dataset.view === view && !open ? 'closed' : b.dataset.view))
   select.addEventListener('change', () => (select.value ? show(view, select.value) : back()))
+  ruler.addEventListener('input', () => show(view, ids[ruler.valueAsNumber - 1]))
   $('back').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1)); $('close').addEventListener('click', back)
 
   // ---------------------------------------------------------------- mouse, finger, keyboard
@@ -129,10 +135,12 @@ function start() {
     const [x, out] = side === 'end' || (side === 'back' && !scene.upright) ? [a.x, -s] : [b.x, s] // the end that is nearer to the eye, or the upper one
     return [[[a.x, b.y, b.z], [b.x, b.y, b.z], [0, s, 0]], [[x, a.y, a.z], [x, b.y, a.z], [out, 0, 0]], [[x, b.y, a.z], [x, b.y, b.z], scene.upright ? [out, 0, 0] : [0, s, 0]]]
   }
+  const lines = $('lines')
+  let previousLines = ''
   function drawLines() {
     let out = ''
     const labels = [] // a number that would lie on another one moves aside
-    const part = open && scene.part === open && scene.now.out === 1 ? scene.find(open) : null
+    const part = open && !scene.busy && scene.part === open && scene.now.out === 1 ? scene.find(open) : null
     const set = part ? linesOfPart(open) : !open && view === 'closed' && !scene.busy ? linesOfCard() : []
     const moved = part ? part.object.position.clone().sub(part.home) : new Vector3()
     for (const [a, b, off] of set) {
@@ -149,9 +157,13 @@ function start() {
       for (const [lx, ly] of labels) if (Math.abs(lx - x) < 66 && Math.abs(ly - y) < 16) x = lx + (x < lx ? -66 : 66)
       x = Math.max(half + 3, Math.min(canvas.clientWidth - half - 3, x))
       labels.push([x, y])
-      out += `<path d="M${p(a0)}L${p(a2)}M${p(b0)}L${p(b2)}M${p(a1)}L${p(b1)}"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${text}</text>`
+      out += `<path pathLength="1" d="M${p(a0)}L${p(a2)}M${p(b0)}L${p(b2)}M${p(a1)}L${p(b1)}"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}">${text}</text>`
     }
-    $('lines').innerHTML = out
+    if (previousLines === out) return
+    const reveal = out && !previousLines && !calm.matches
+    previousLines = out
+    lines.innerHTML = out
+    if (reveal) lines.animate({ strokeDashoffset: [1, 0], strokeDasharray: ['1', '1'] }, { duration: 320, easing: 'ease-out' })
   }
   scene.onDraw = () => { drawLines(); canvas.setAttribute('aria-busy', scene.busy) }
 
