@@ -1,5 +1,4 @@
-<a href="https://scubalabs.pages.dev/"><img src="docs/header.png" width="1280" alt="Graphics Card: Take a GPU apart"></a>
-
+<a href="https://scubalabs.pages.dev/"><img src="docs/header.png" width="1280" alt="Graphics Card: Take a GPU apart. The fans, heat sink and circuit board are separated."></a>
 # Graphics Card
 
 [Take a graphics card apart in your browser](https://scubamount.github.io/graphics-card/) or [build it locally](#quick-start). Pull out the heatsink to inspect it. Then put the card under load, stop the fans and watch the clock speed drop as the GPU reaches its temperature limit.
@@ -78,7 +77,7 @@ $ npm test
 | `src/main.js`, `src/parts.js` | Buttons, lines with the measures, and the words for each part |
 | `kit/kit.js` | Shapes, section faces and air streaks, from Machine Skill |
 | `build.mjs` | Makes the folder and the one file |
-| `pictures.mjs` | Takes the pictures on this page |
+| `pictures.mjs` | The original picture tool from the previous release |
 
 Change a number in `src/dims.js`, build again, and the model, the lines and the table follow. The number of memory chips and the width of a slot change only the table. `npm test` tells you when parts run into each other.
 
@@ -104,3 +103,5 @@ Apache License 2.0, see [LICENSE](LICENSE). The work of others in it, with the f
 Only for building and testing: esbuild (MIT), three-mesh-bvh (MIT), Playwright (Apache-2.0).
 
 Part of [Scuba Labs](https://scubalabs.pages.dev/).
+
+The code is open under the Apache License 2.0. The Scuba Labs name, signs, pictures, films and design are not part of that license.
